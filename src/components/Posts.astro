@@ -1,0 +1,25 @@
+---
+import { posts, minutes, formatDate } from "../utils";
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+interface Props {
+  limit?: number;
+}
+---
+
+{(await posts()).slice(0, Astro.props.limit).map((post) => (
+  <a class="panel post block" href={"/blog/" + post.id + "/"}>
+    <small>
+      {formatDate(post.data.date)} · {minutes(post)} min read
+    </small>
+    <h3 class="flex justify-between gap-3">
+      {post.data.title}
+      <ArrowUpRight class="shrink-0" />
+    </h3>
+    <p>{post.data.description}</p>
+    <div class="tags">
+      {post.data.tags.map((tag) => (
+        <span>{tag}</span>
+      ))}
+    </div>
+  </a>
+))}

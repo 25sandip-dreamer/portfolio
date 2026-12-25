@@ -1,0 +1,21 @@
+---
+import Layout from "../../components/Layout.astro";
+import Posts from "../../components/Posts.astro";
+import { profile } from "../../data/profile";
+---
+
+<Layout
+  title={"Blog | " + profile.name}
+  description={"Technical writing by " + profile.name + ", " + profile.role}
+>
+  <div class="detail">
+    <a class="link" href="/">
+      ← Home
+    </a>
+    <h1>Blog</h1>
+    <Posts />
+    <a class="link" href="/rss.xml">
+      RSS feed
+    </a>
+  </div>
+</Layout>

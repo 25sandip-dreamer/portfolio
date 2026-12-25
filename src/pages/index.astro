@@ -1,0 +1,184 @@
+---
+import Layout from "../components/Layout.astro";
+import Posts from "../components/Posts.astro";
+import ProjectLinks from "../components/ProjectLinks.astro";
+import { profile as p, skills, papers } from "../data/profile";
+import status from "../data/status.json";
+import { projects } from "../data/projects";
+import { formatDate } from "../utils";
+import ArrowDown from "@lucide/astro/icons/arrow-down";
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+import Download from "@lucide/astro/icons/download";
+import Mail from "@lucide/astro/icons/mail";
+import Activity from "@lucide/astro/icons/activity";
+import Clock from "@lucide/astro/icons/clock-3";
+import User from "@lucide/astro/icons/user-round";
+---
+
+<Layout title={p.name + " | " + p.role} description={p.intro + " " + p.remote}>
+  <section class="hero">
+    <div class="relative z-10">
+      <span class="badge">{p.availability}</span>
+      <h1>
+        Hi, I’m <span>{p.name}.</span>
+      </h1>
+      <p class="role">{p.role}</p>
+      <p class="intro">{p.intro}</p>
+      <div class="flex gap-3 flex-wrap">
+        <a class="btn primary" href="#projects">
+          View Projects <ArrowDown size={17} />
+        </a>
+        <a class="btn" href={p.resume} download>
+          <Download size={17} /> Download Resume
+        </a>
+        <a class="btn" href="#contact">
+          <Mail size={17} /> Contact
+        </a>
+      </div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <picture>
+        <source media="(min-width: 850px)" srcset="/knot.webp" />
+        <img
+          width="1120"
+          height="840"
+          fetchpriority="high"
+          src="/mark.svg"
+          alt=""
+        />
+      </picture>
+    </div>
+  </section>
+  <aside class="panel status" aria-label="Current status">
+    <span class="pulse">
+      <Activity size={22} />
+    </span>
+    <div>
+      <div class="flex items-center gap-3 flex-wrap">
+        <strong>Current status</strong>
+        <span class="chip">{status.status}</span>
+      </div>
+      <p>{status.description}</p>
+    </div>
+    <small class="flex items-center gap-2">
+      <Clock size={14} />
+      Updated{" "}
+      <time datetime={status.updated}>
+        {formatDate(new Date(status.updated))}
+      </time>
+    </small>
+  </aside>
+  <section id="projects">
+    <h2>Selected Projects</h2>
+    <div class="grid md:grid-cols-2 gap-6">
+      {projects.map((project, index) => (
+        <article class="panel card flex flex-col overflow-hidden">
+          <a href={"/projects/" + project.slug + "/"} class="block">
+            <img
+              class="cover"
+              src={project.image}
+              alt={project.alt}
+              loading={index === 0 ? "eager" : "lazy"} fetchpriority={index === 0 ? "high" : "auto"}
+              width="768"
+              height="512"
+            />
+            <h3 class="flex justify-between gap-4">
+              {project.title}
+              <ArrowUpRight class="shrink-0" />
+            </h3>
+          </a>
+          <div class="body grow flex flex-col">
+            <p>{project.summary}</p>
+            <div class="tags mb-6">
+              {project.tags.map((tag) => (
+                <span>{tag}</span>
+              ))}
+            </div>
+            <div class="mt-auto">
+              <ProjectLinks project={project} />
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section id="skills">
+    <h2>Skills</h2>
+    <div class="grid sm:grid-cols-2 gap-7">
+      {Object.entries(skills).map(([group, list]) => (
+        <div>
+          <strong>{group}</strong>
+          <div class="tags">
+            {list.map((skill) => (
+              <span>{skill}</span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+  {papers.length > 0 && (
+    <section id="research">
+      <h2>Research & Publications</h2>
+      {papers.map((item) => (
+        <a class="panel post block" href={item.url}>
+          {item.title} · {item.venue}
+        </a>
+      ))}
+    </section>
+  )}
+  <section id="blog">
+    <div class="flex justify-between items-baseline">
+      <h2>Blog</h2>
+      <a class="link" href="/blog/">
+        All posts →
+      </a>
+    </div>
+    <Posts limit={3} />
+  </section>
+  <section id="about">
+    <h2>About me</h2>
+    <div class="flex gap-8 flex-col sm:flex-row">
+      <div class="panel photo">
+        {p.photo ? (
+          <img
+            src={p.photo}
+            loading="lazy"
+            alt={p.name}
+            width="180"
+            height="180"
+          />
+        ) : (
+          <User size={68} aria-label="Photo placeholder" />
+        )}
+      </div>
+      <div class="space-y-3 max-w-3xl">
+        <p>{p.bio}</p>
+        <p>{p.education}</p>
+        <p>{p.remote}</p>
+        <small>
+          {p.timezone} · {p.languages}
+        </small>
+      </div>
+    </div>
+  </section>
+  <section id="contact">
+    <h2>Contact</h2>
+    <p>{p.contact}</p>
+    <div class="flex flex-wrap gap-3 mt-6">
+      <a
+        class="btn primary"
+        href={p.email ? "mailto:" + p.email : undefined}
+        aria-disabled={!p.email}
+      >
+        <Mail size={18} />
+        {p.email || "[ADD EMAIL]"}
+      </a>
+      {Object.entries(p.socials).map(([name, url]) => (
+        <a class="btn" href={url || undefined} aria-disabled={!url}>
+          {name} {url ? <ArrowUpRight size={16} /> : "[ADD URL]"}
+        </a>
+      ))}
+    </div>
+  </section>
+</Layout>

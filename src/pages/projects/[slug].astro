@@ -1,0 +1,59 @@
+---
+import Layout from "../../components/Layout.astro";
+import ProjectLinks from "../../components/ProjectLinks.astro";
+import { projects } from "../../data/projects";
+import { profile } from "../../data/profile";
+export function getStaticPaths() {
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+const { project: p } = Astro.props;
+---
+
+<Layout
+  title={p.title + " | " + profile.name}
+  description={p.summary}
+  image={p.image}
+>
+  <article class="detail">
+    <a class="link" href="/#projects">
+      ← All projects
+    </a>
+    <h1>{p.title}</h1>
+    <p class="mb-6">{p.summary}</p>
+    <ProjectLinks project={p} />
+    <img
+      class="rounded-xl w-full mt-8"
+      src={p.image}
+      alt={p.alt}
+      width="768"
+      height="512"
+    />
+    {Object.entries({
+      Problem: p.problem,
+      Approach: p.approach,
+      "Models and tools": p.tools,
+      Results: p.results,
+      "My role": p.role,
+    }).map(([label, text]) => (
+      <>
+        <h2>{label}</h2>
+        <p>{text}</p>
+      </>
+    ))}
+    <h2>Demo</h2>
+    {p.embed ? (
+      <iframe
+        src={p.embed}
+        title={p.title + " demo"}
+        class="aspect-video w-full"
+        loading="lazy"
+        allowfullscreen
+      />
+    ) : (
+      <p>[ADD DEMO EMBED URL]</p>
+    )}
+  </article>
+</Layout>

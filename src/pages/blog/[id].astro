@@ -1,0 +1,37 @@
+---
+import { render } from "astro:content";
+import Layout from "../../components/Layout.astro";
+import { profile } from "../../data/profile";
+import { posts, minutes, formatDate } from "../../utils";
+export async function getStaticPaths() {
+  return (await posts()).map((post) => ({
+    params: { id: post.id },
+    props: { post },
+  }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<Layout
+  title={post.data.title + " | " + profile.name}
+  description={post.data.description}
+>
+  <article class="detail">
+    <a class="link" href="/blog/">
+      ← All posts
+    </a>
+    <h1>{post.data.title}</h1>
+    <small>
+      {formatDate(post.data.date)} · {minutes(post)} min read
+    </small>
+    <div class="tags mb-8">
+      {post.data.tags.map((tag) => (
+        <span>{tag}</span>
+      ))}
+    </div>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Layout>
